@@ -27,6 +27,14 @@ const blobsImpl = {
       (phone && p.phone && p.phone === phone)
     );
   },
+  async countByPrize() {
+    const all = await this.list();
+    const counts = {};
+    for (const p of all) {
+      if (p.prizeId != null) counts[p.prizeId] = (counts[p.prizeId] || 0) + 1;
+    }
+    return counts;
+  },
   async insert(participant) {
     const store = await blobsStore();
     const all = await this.list();
@@ -80,6 +88,16 @@ const supabaseImpl = {
     const orFilter = `or=(email.eq.${encodeURIComponent(email)},phone.eq.${encodeURIComponent(phone)})`;
     const rows = await supabaseFetch(`participants?select=id&${orFilter}&limit=1`);
     return Array.isArray(rows) && rows.length > 0;
+  },
+  async countByPrize() {
+    // Fetch just the prize_id column and count locally. For event-scale
+    // datasets (hundreds of rows) this is cheap and avoids 4 round-trips.
+    const rows = await supabaseFetch('participants?select=prize_id&prize_id=not.is.null');
+    const counts = {};
+    for (const r of rows) {
+      if (r.prize_id != null) counts[r.prize_id] = (counts[r.prize_id] || 0) + 1;
+    }
+    return counts;
   },
   async insert(participant) {
     try {

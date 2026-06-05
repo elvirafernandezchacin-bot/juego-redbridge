@@ -10,11 +10,18 @@ const { storage } = require('./_storage');
 // determine the prize — the backend assigns it at random so the
 // distribution stays even and tamper-proof.
 const PRIZE_CATALOG = {
-  1: 'Corazón y pin',
+  1: 'Corazón',
   2: 'Libreta y bolígrafo',
   3: 'Corazón y bolígrafo',
   4: 'Bolsa completa',
 };
+
+// Max physical prizes per category (real stock at the event).
+// When a category hits this number, the backend stops assigning it.
+// When ALL categories are exhausted, participants still register and
+// receive a raffle code for the big prize — they just don't take home
+// a physical gift.
+const PRIZE_STOCK = 25;
 
 const json = (statusCode, body) => ({
   statusCode,
@@ -34,9 +41,14 @@ function generateRaffleCode() {
   return `RB-HEALTH-${n}${letter}`;
 }
 
-function pickPrize() {
-  // Uniform distribution across the four prizes.
-  const id = Math.floor(Math.random() * 4) + 1;
+async function pickPrize() {
+  // Pick uniformly at random among prizes that still have stock.
+  // Returns null if every category is exhausted — the participant still
+  // enters the raffle for the big prize but doesn't get a physical gift.
+  const counts = await storage.countByPrize();
+  const available = [1, 2, 3, 4].filter(id => (counts[id] || 0) < PRIZE_STOCK);
+  if (available.length === 0) return null;
+  const id = available[Math.floor(Math.random() * available.length)];
   return { id, name: PRIZE_CATALOG[id] };
 }
 
@@ -70,7 +82,12 @@ exports.handler = async (event) => {
     return json(500, { error: 'Error al verificar participación.' });
   }
 
-  const prize = pickPrize();
+  let prize;
+  try { prize = await pickPrize(); }
+  catch (err) {
+    console.error('pickPrize failed', err);
+    return json(500, { error: 'Error al asignar el premio.' });
+  }
   const raffleCode = generateRaffleCode();
 
   const ip =
@@ -82,8 +99,8 @@ exports.handler = async (event) => {
   const participant = {
     fullName, email, phone, country,
     selectedKit,
-    prizeId: prize.id,
-    prizeName: prize.name,
+    prizeId:   prize ? prize.id   : null,
+    prizeName: prize ? prize.name : null,
     raffleCode,
     ip, userAgent,
     createdAt: new Date().toISOString(),
@@ -101,8 +118,8 @@ exports.handler = async (event) => {
 
   return json(200, {
     selectedKit,
-    prizeId: prize.id,
-    prizeName: prize.name,
+    prizeId:   prize ? prize.id   : null,
+    prizeName: prize ? prize.name : null,
     raffleCode,
   });
 };

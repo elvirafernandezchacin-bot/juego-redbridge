@@ -34,14 +34,16 @@
         <div class="stat-value" id="stat-prizes">—</div>
       </div>
       <div class="stat-card">
-        <div class="stat-label">Premio más común</div>
-        <div class="stat-value" id="stat-top" style="font-size:14px;line-height:1.4;">—</div>
+        <div class="stat-label">Sin premio físico</div>
+        <div class="stat-value" id="stat-noprize">—</div>
       </div>
       <div class="stat-card">
         <div class="stat-label">Última participación</div>
         <div class="stat-value" id="stat-last" style="font-size:14px;line-height:1.4;">—</div>
       </div>
     </div>
+
+    <div class="stock-grid" id="stock-grid"></div>
 
     <div class="table-wrap">
       <table class="admin-table" id="admin-table">
@@ -69,6 +71,13 @@
     if (!token) { window.location.href = '/'; }
 
     let rows = [];
+    const PRIZE_STOCK = 25;
+    const PRIZE_NAMES = {
+      1: 'Corazón',
+      2: 'Libreta y bolígrafo',
+      3: 'Corazón y bolígrafo',
+      4: 'Bolsa completa',
+    };
 
     async function load() {
       document.getElementById('table-body').innerHTML =
@@ -105,17 +114,37 @@
     function render() {
       const tbody = document.getElementById('table-body');
       const total = rows.length;
+      const withPrize = rows.filter(r => r.prizeId != null).length;
+      const noPrize = total - withPrize;
       document.getElementById('stat-total').textContent = total;
-      document.getElementById('stat-prizes').textContent = total;
+      document.getElementById('stat-prizes').textContent = withPrize;
+      document.getElementById('stat-noprize').textContent = noPrize;
 
-      // Most common prize
-      const counts = {};
+      // Stock per prize
+      const stockCounts = { 1: 0, 2: 0, 3: 0, 4: 0 };
       rows.forEach(r => {
-        const name = r.prizeName || '—';
-        counts[name] = (counts[name] || 0) + 1;
+        if (r.prizeId != null && stockCounts[r.prizeId] != null) {
+          stockCounts[r.prizeId]++;
+        }
       });
-      const top = Object.entries(counts).sort((a,b) => b[1] - a[1])[0];
-      document.getElementById('stat-top').textContent = top ? top[0] : '—';
+      document.getElementById('stock-grid').innerHTML = [1,2,3,4].map(id => {
+        const given = stockCounts[id];
+        const remaining = Math.max(0, PRIZE_STOCK - given);
+        const pct = Math.min(100, (given / PRIZE_STOCK) * 100);
+        const soldOut = remaining === 0;
+        return `
+          <div class="stock-card${soldOut ? ' sold-out' : ''}">
+            <div class="stock-label">${PRIZE_NAMES[id]}</div>
+            <div class="stock-numbers">
+              <span class="stock-given">${given}</span>
+              <span class="stock-sep">/</span>
+              <span class="stock-max">${PRIZE_STOCK}</span>
+            </div>
+            <div class="stock-bar"><div class="stock-bar-fill" style="width:${pct}%"></div></div>
+            <div class="stock-remaining">${soldOut ? 'Agotado' : remaining + ' disponibles'}</div>
+          </div>
+        `;
+      }).join('');
 
       document.getElementById('stat-last').textContent =
         rows[0]?.createdAt ? fmtDate(rows[0].createdAt) : '—';
@@ -132,7 +161,9 @@
           <td>${escape(r.phone)}</td>
           <td>${escape(r.country)}</td>
           <td>${escape(String(r.selectedKit ?? '—'))}</td>
-          <td><span class="tag win">${escape(r.prizeName || '—')}</span></td>
+          <td>${r.prizeName
+            ? `<span class="tag win">${escape(r.prizeName)}</span>`
+            : `<span class="tag lose">Sin premio</span>`}</td>
           <td>${r.raffleCode ? `<span class="code-badge">${escape(r.raffleCode)}</span>` : '—'}</td>
         </tr>
       `).join('');
