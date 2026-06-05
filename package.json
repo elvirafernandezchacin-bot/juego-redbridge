@@ -1,0 +1,20 @@
+{
+  "name": "redbridge-botiquin-de-la-suerte",
+  "version": "1.0.0",
+  "private": true,
+  "description": "El Botiquín de la Suerte — branded event activation for Redbridge.",
+  "scripts": {
+    "dev": "netlify dev",
+    "start": "netlify dev",
+    "deploy": "netlify deploy --build --prod"
+  },
+  "dependencies": {
+    "@netlify/blobs": "^8.1.0"
+  },
+  "devDependencies": {
+    "netlify-cli": "^17.0.0"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

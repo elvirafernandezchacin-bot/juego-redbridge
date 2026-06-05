@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Panel · Redbridge</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/styles.css" />
+  <link rel="icon" href="/assets/logos/REDBRIDGE.png" />
+</head>
+<body>
+  <div class="admin-page">
+    <header class="admin-header">
+      <div style="display:flex;align-items:center;gap:18px;">
+        <img src="/assets/logos/REDBRIDGE.png" alt="Redbridge" />
+        <h1>Panel de participantes</h1>
+      </div>
+      <div class="admin-toolbar">
+        <button class="btn btn--ghost" id="btn-refresh">Actualizar</button>
+        <button class="btn btn--primary" id="btn-export">Descargar CSV</button>
+        <button class="btn btn--ghost" id="btn-logout">Salir</button>
+      </div>
+    </header>
+
+    <div class="admin-stats" id="stats">
+      <div class="stat-card">
+        <div class="stat-label">Participantes</div>
+        <div class="stat-value" id="stat-total">—</div>
+      </div>
+      <div class="stat-card red">
+        <div class="stat-label">Premios entregados</div>
+        <div class="stat-value" id="stat-prizes">—</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Premio más común</div>
+        <div class="stat-value" id="stat-top" style="font-size:14px;line-height:1.4;">—</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Última participación</div>
+        <div class="stat-value" id="stat-last" style="font-size:14px;line-height:1.4;">—</div>
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <table class="admin-table" id="admin-table">
+        <thead>
+          <tr>
+            <th>Fecha y hora</th>
+            <th>Nombre</th>
+            <th>Email</th>
+            <th>Teléfono</th>
+            <th>País</th>
+            <th>Kit elegido</th>
+            <th>Premio</th>
+            <th>Código sorteo</th>
+          </tr>
+        </thead>
+        <tbody id="table-body">
+          <tr><td colspan="9" class="admin-empty">Cargando…</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <script>
+    const token = sessionStorage.getItem('rb_admin_token');
+    if (!token) { window.location.href = '/'; }
+
+    let rows = [];
+
+    async function load() {
+      document.getElementById('table-body').innerHTML =
+        '<tr><td colspan="8" class="admin-empty">Cargando…</td></tr>';
+      try {
+        const res = await fetch('/.netlify/functions/admin-list', {
+          headers: { 'Authorization': 'Bearer ' + token },
+        });
+        if (res.status === 401) {
+          sessionStorage.removeItem('rb_admin_token');
+          alert('Contraseña incorrecta');
+          window.location.href = '/';
+          return;
+        }
+        if (!res.ok) throw new Error('Error ' + res.status);
+        const data = await res.json();
+        rows = data.participants || [];
+        render();
+      } catch (err) {
+        document.getElementById('table-body').innerHTML =
+          '<tr><td colspan="8" class="admin-empty">Error al cargar los datos. ' + (err.message || '') + '</td></tr>';
+      }
+    }
+
+    function fmtDate(iso) {
+      if (!iso) return '—';
+      const d = new Date(iso);
+      return d.toLocaleString('es-AR', {
+        day: '2-digit', month: '2-digit', year: 'numeric',
+        hour: '2-digit', minute: '2-digit',
+      });
+    }
+
+    function render() {
+      const tbody = document.getElementById('table-body');
+      const total = rows.length;
+      document.getElementById('stat-total').textContent = total;
+      document.getElementById('stat-prizes').textContent = total;
+
+      // Most common prize
+      const counts = {};
+      rows.forEach(r => {
+        const name = r.prizeName || '—';
+        counts[name] = (counts[name] || 0) + 1;
+      });
+      const top = Object.entries(counts).sort((a,b) => b[1] - a[1])[0];
+      document.getElementById('stat-top').textContent = top ? top[0] : '—';
+
+      document.getElementById('stat-last').textContent =
+        rows[0]?.createdAt ? fmtDate(rows[0].createdAt) : '—';
+
+      if (!rows.length) {
+        tbody.innerHTML = '<tr><td colspan="8" class="admin-empty">Todavía no hay participantes.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = rows.map(r => `
+        <tr>
+          <td>${fmtDate(r.createdAt)}</td>
+          <td>${escape(r.fullName)}</td>
+          <td>${escape(r.email)}</td>
+          <td>${escape(r.phone)}</td>
+          <td>${escape(r.country)}</td>
+          <td>${escape(String(r.selectedKit ?? '—'))}</td>
+          <td><span class="tag win">${escape(r.prizeName || '—')}</span></td>
+          <td>${r.raffleCode ? `<span class="code-badge">${escape(r.raffleCode)}</span>` : '—'}</td>
+        </tr>
+      `).join('');
+    }
+
+    function escape(s) {
+      return String(s ?? '').replace(/[&<>"']/g, c => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
+      })[c]);
+    }
+
+    function toCSV() {
+      const headers = ['Fecha','Nombre','Email','Telefono','Pais','Kit','Premio','CodigoSorteo','IP'];
+      const csvRows = rows.map(r => [
+        r.createdAt || '',
+        r.fullName || '',
+        r.email || '',
+        r.phone || '',
+        r.country || '',
+        r.selectedKit ?? '',
+        r.prizeName || '',
+        r.raffleCode || '',
+        r.ip || '',
+      ]);
+      const escapeCSV = v => {
+        const s = String(v).replace(/"/g, '""');
+        return /[",\n;]/.test(s) ? `"${s}"` : s;
+      };
+      return [headers, ...csvRows].map(row => row.map(escapeCSV).join(',')).join('\n');
+    }
+
+    document.getElementById('btn-export').addEventListener('click', () => {
+      const blob = new Blob(['﻿' + toCSV()], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      const ts = new Date().toISOString().split('T')[0];
+      a.download = `redbridge-participantes-${ts}.csv`;
+      document.body.appendChild(a); a.click(); a.remove();
+      URL.revokeObjectURL(url);
+    });
+
+    document.getElementById('btn-refresh').addEventListener('click', load);
+    document.getElementById('btn-logout').addEventListener('click', () => {
+      sessionStorage.removeItem('rb_admin_token');
+      window.location.href = '/';
+    });
+
+    load();
+  </script>
+</body>
+</html>
