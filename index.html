@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#C8102E" />
+  <title>El Botiquín de la Suerte · Redbridge</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/styles.css" />
+  <link rel="icon" href="/assets/logos/REDBRIDGE.png" />
+</head>
+<body>
+  <div class="app">
+
+    <!-- ============ WELCOME SCREEN ============ -->
+    <section class="screen screen--welcome active" id="screen-welcome">
+      <div class="topbar">
+        <img src="/assets/logos/REDBRIDGE.png" alt="Redbridge" class="logo logo--top" id="logo-admin-trigger" />
+      </div>
+      <div class="welcome-content">
+        <div class="medical-cross-bg" aria-hidden="true">
+          <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+            <rect x="40" y="10" width="20" height="80" rx="3"/>
+            <rect x="10" y="40" width="80" height="20" rx="3"/>
+          </svg>
+        </div>
+        <div class="welcome-eyebrow">Activación Redbridge</div>
+        <h1 class="welcome-title">El Botiquín<br/><span class="accent">de la Suerte</span></h1>
+        <p class="welcome-subtitle">Elige un botiquín, llévate un regalo y participa por el premio mayor Redbridge.</p>
+        <button class="btn btn--primary btn--lg" id="btn-start">Participar</button>
+        <div class="welcome-footer">
+          <span class="dot"></span>
+          <span>Protección que acompaña</span>
+          <span class="dot"></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ REGISTRATION SCREEN ============ -->
+    <section class="screen screen--form" id="screen-register">
+      <div class="topbar topbar--light">
+        <img src="/assets/logos/REDBRIDGE.png" alt="Redbridge" class="logo logo--top" />
+      </div>
+      <div class="form-content">
+        <div class="step-indicator">
+          <span class="step active">1</span>
+          <span class="step-line"></span>
+          <span class="step">2</span>
+          <span class="step-line"></span>
+          <span class="step">3</span>
+        </div>
+        <h2 class="form-title">Regístrate para participar</h2>
+        <p class="form-subtitle">Completa tus datos para elegir tu botiquín.</p>
+
+        <form id="participant-form" class="form" novalidate>
+          <div class="field">
+            <label for="fullName">Nombre completo</label>
+            <input type="text" id="fullName" name="fullName" autocomplete="name" required />
+          </div>
+          <div class="field">
+            <label for="email">Correo electrónico</label>
+            <input type="email" id="email" name="email" autocomplete="email" required />
+          </div>
+          <div class="field">
+            <label for="phone">Teléfono</label>
+            <input type="tel" id="phone" name="phone" autocomplete="tel" required />
+          </div>
+          <div class="field">
+            <label for="country">País</label>
+            <select id="country" name="country" required>
+              <option value="">Selecciona tu país</option>
+              <option>Argentina</option>
+              <option>Bolivia</option>
+              <option>Brasil</option>
+              <option>Chile</option>
+              <option>Colombia</option>
+              <option>Costa Rica</option>
+              <option>Ecuador</option>
+              <option>El Salvador</option>
+              <option>España</option>
+              <option>Estados Unidos</option>
+              <option>Guatemala</option>
+              <option>Honduras</option>
+              <option>México</option>
+              <option>Nicaragua</option>
+              <option>Panamá</option>
+              <option>Paraguay</option>
+              <option>Perú</option>
+              <option>Puerto Rico</option>
+              <option>República Dominicana</option>
+              <option>Uruguay</option>
+              <option>Venezuela</option>
+              <option>Otro</option>
+            </select>
+          </div>
+
+          <label class="checkbox">
+            <input type="checkbox" id="consent" required />
+            <span class="checkbox-box" aria-hidden="true"></span>
+            <span class="checkbox-label">Acepto participar en la dinámica de Redbridge.</span>
+          </label>
+
+          <p class="form-error" id="form-error"></p>
+
+          <button type="submit" class="btn btn--primary btn--lg btn--block" id="btn-submit">
+            <span class="btn-label">Elegir mi botiquín</span>
+            <span class="btn-spinner" aria-hidden="true"></span>
+          </button>
+        </form>
+      </div>
+    </section>
+
+    <!-- ============ GAME SCREEN ============ -->
+    <section class="screen screen--game" id="screen-game">
+      <div class="topbar topbar--light">
+        <img src="/assets/logos/REDBRIDGE.png" alt="Redbridge" class="logo logo--top" />
+      </div>
+      <div class="game-content">
+        <div class="step-indicator">
+          <span class="step done">1</span>
+          <span class="step-line filled"></span>
+          <span class="step active">2</span>
+          <span class="step-line"></span>
+          <span class="step">3</span>
+        </div>
+        <h2 class="game-title">Elige tu botiquín</h2>
+        <p class="game-subtitle">Toca uno para descubrir tu regalo.</p>
+
+        <div class="kits-grid" id="kits-grid">
+          <!-- 6 kits injected by JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ RESULT SCREEN ============ -->
+    <section class="screen screen--result" id="screen-result">
+      <div class="topbar" id="result-topbar">
+        <img src="/assets/logos/RB_Blanco.png" alt="Redbridge" class="logo logo--top" id="result-logo" />
+      </div>
+      <div class="result-content" id="result-content">
+        <!-- injected by JS -->
+      </div>
+    </section>
+
+    <!-- ============ ALREADY PARTICIPATED SCREEN ============ -->
+    <section class="screen screen--blocked" id="screen-blocked">
+      <div class="topbar topbar--light">
+        <img src="/assets/logos/REDBRIDGE.png" alt="Redbridge" class="logo logo--top" />
+      </div>
+      <div class="blocked-content">
+        <div class="blocked-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"/>
+            <path d="M9 12l2 2 4-4"/>
+          </svg>
+        </div>
+        <h2 class="blocked-title">Ya registramos tu participación</h2>
+        <p class="blocked-subtitle">Gracias por ser parte de la dinámica Redbridge.</p>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- Admin password modal -->
+  <div class="modal" id="admin-modal" aria-hidden="true">
+    <div class="modal-card">
+      <h3 class="modal-title">Panel de administración</h3>
+      <p class="modal-subtitle">Ingresá la clave de acceso.</p>
+      <input type="password" id="admin-password" class="modal-input" placeholder="Contraseña" />
+      <p class="modal-error" id="admin-error"></p>
+      <div class="modal-actions">
+        <button class="btn btn--ghost" id="admin-cancel">Cancelar</button>
+        <button class="btn btn--primary" id="admin-enter">Entrar</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/assets/app.js"></script>
+</body>
+</html>
