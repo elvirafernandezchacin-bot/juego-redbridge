@@ -11,8 +11,10 @@ create table if not exists public.participants (
   phone        text        not null,
   country      text        not null,
   selected_kit smallint    not null check (selected_kit between 1 and 4),
-  prize_id     smallint    not null check (prize_id between 1 and 4),
-  prize_name   text        not null,
+  -- Prize is null when stock for all categories is exhausted; the
+  -- participant still enters the big-prize raffle via raffle_code.
+  prize_id     smallint    null check (prize_id between 1 and 4),
+  prize_name   text        null,
   raffle_code  text        not null,
   ip           text,
   user_agent   text,

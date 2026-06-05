@@ -1030,6 +1030,80 @@ img { max-width: 100%; display: block; }
 
 .stat-card.red .stat-value { color: var(--rb-red); }
 
+/* Stock cards (per-prize inventory) */
+.stock-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 14px;
+  margin-bottom: 20px;
+}
+
+.stock-card {
+  background: var(--rb-white);
+  border-radius: var(--radius-md);
+  padding: 16px 20px;
+  box-shadow: var(--shadow-sm);
+  border-left: 4px solid var(--rb-red);
+  transition: opacity 0.2s var(--ease);
+}
+
+.stock-card.sold-out {
+  opacity: 0.55;
+  border-left-color: var(--rb-gray-500);
+}
+
+.stock-label {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--rb-gray-700);
+  margin-bottom: 6px;
+  text-transform: uppercase;
+}
+
+.stock-numbers {
+  font-family: var(--font-serif);
+  font-size: 26px;
+  font-weight: 600;
+  color: var(--rb-gray-900);
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+  margin-bottom: 10px;
+}
+
+.stock-given { color: var(--rb-red); }
+.stock-sep   { color: var(--rb-gray-300); font-size: 22px; }
+.stock-max   { color: var(--rb-gray-500); font-size: 18px; }
+
+.stock-bar {
+  height: 6px;
+  background: var(--rb-gray-100);
+  border-radius: 999px;
+  overflow: hidden;
+  margin-bottom: 8px;
+}
+
+.stock-bar-fill {
+  height: 100%;
+  background: var(--rb-red);
+  border-radius: 999px;
+  transition: width 0.4s var(--ease);
+}
+
+.stock-card.sold-out .stock-bar-fill { background: var(--rb-gray-500); }
+
+.stock-remaining {
+  font-size: 12px;
+  color: var(--rb-gray-500);
+  font-weight: 500;
+}
+
+.stock-card.sold-out .stock-remaining {
+  color: var(--rb-red);
+  font-weight: 600;
+}
+
 .admin-toolbar {
   display: flex;
   gap: 10px;

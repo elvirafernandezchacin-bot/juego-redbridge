@@ -9,7 +9,7 @@ const STORAGE_KEY = 'rb_botiquin_participated';
 // The actual prize a participant receives is decided by the backend so the
 // distribution stays even and immune to client tampering.
 const PRIZES = {
-  1: { id: 1, name: 'Corazón y pin',         icon: 'heart-pin'    },
+  1: { id: 1, name: 'Corazón',               icon: 'heart'        },
   2: { id: 2, name: 'Libreta y bolígrafo',   icon: 'notebook-pen' },
   3: { id: 3, name: 'Corazón y bolígrafo',   icon: 'heart-pen'    },
   4: { id: 4, name: 'Bolsa completa',        icon: 'tote-bag'     },
@@ -151,13 +151,14 @@ async function onKitSelect(kitEl, kitNumber) {
     }
     backendResult = res.body;
   } catch (err) {
-    // Offline fallback: still give the participant a prize so the experience
-    // doesn't break at the event. The server is the source of truth though.
+    // Offline fallback: backend can't verify stock from here, so we don't
+    // promise a physical prize. The participant still gets a raffle code
+    // so the experience doesn't visibly break, and the screen makes clear
+    // they're in the big-prize draw.
     console.warn('Backend unreachable, using fallback result', err);
-    const prizeId = Math.floor(Math.random() * 4) + 1;
     backendResult = {
-      prizeId,
-      prizeName: PRIZES[prizeId].name,
+      prizeId: null,
+      prizeName: null,
       raffleCode: generateLocalCode(),
       offline: true,
     };
@@ -214,7 +215,7 @@ function prizeIllustration(prizeId) {
     </g>`;
 
   const sets = {
-    1: [HEART, PIN],
+    1: [HEART],
     2: [NOTEBOOK, PEN],
     3: [HEART, PEN],
     4: [TOTE],
@@ -243,26 +244,49 @@ function renderResult({ prizeId, prizeName, raffleCode }) {
   resultLogo.src = '/assets/logos/RB_Blanco.png';
   topbar.classList.remove('topbar--light');
 
-  const prize = PRIZES[prizeId] || PRIZES[1];
+  const hasPrize = prizeId != null && PRIZES[prizeId];
 
-  content.innerHTML = `
-    <div class="prize-display">
-      ${prizeIllustration(prizeId)}
-    </div>
-    <h2 class="result-title">¡Felicitaciones!</h2>
-    <p class="result-prize-label">Te llevas:</p>
-    <p class="result-prize-name">${prize.name}</p>
-    <p class="result-message">Acércate al stand Redbridge para reclamar tu regalo.</p>
+  if (hasPrize) {
+    const prize = PRIZES[prizeId];
+    content.innerHTML = `
+      <div class="prize-display">
+        ${prizeIllustration(prizeId)}
+      </div>
+      <h2 class="result-title">¡Felicitaciones!</h2>
+      <p class="result-prize-label">Te llevas:</p>
+      <p class="result-prize-name">${prize.name}</p>
+      <p class="result-message">Acércate al stand Redbridge para reclamar tu regalo.</p>
 
-    <div class="raffle-card">
-      <div class="raffle-eyebrow">Premio mayor</div>
-      <div class="raffle-text">¡Además quedas participando por el sorteo del premio mayor Redbridge!</div>
-      <div class="raffle-code-label">Tu código de sorteo</div>
-      <div class="raffle-code">${raffleCode || '—'}</div>
-    </div>
+      <div class="raffle-card">
+        <div class="raffle-eyebrow">Premio mayor</div>
+        <div class="raffle-text">¡Además quedas participando por el sorteo del premio mayor Redbridge!</div>
+        <div class="raffle-code-label">Tu código de sorteo</div>
+        <div class="raffle-code">${raffleCode || '—'}</div>
+      </div>
 
-    <div class="result-footer">Guarda este código para el sorteo</div>
-  `;
+      <div class="result-footer">Guarda este código para el sorteo</div>
+    `;
+  } else {
+    // Stock exhausted — participant still enters the big-prize raffle.
+    content.innerHTML = `
+      <div class="result-icon win">
+        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 2l2.4 6.9L21 9.6l-5 4.6L17.5 21 12 17.6 6.5 21 8 14.2 3 9.6l6.6-.7L12 2z"/>
+        </svg>
+      </div>
+      <h2 class="result-title">¡Gracias por participar!</h2>
+      <p class="result-message">Quedas participando por el premio mayor Redbridge. Mucha suerte en el sorteo.</p>
+
+      <div class="raffle-card">
+        <div class="raffle-eyebrow">Premio mayor</div>
+        <div class="raffle-text">Tu código quedó registrado para el sorteo.</div>
+        <div class="raffle-code-label">Tu código de sorteo</div>
+        <div class="raffle-code">${raffleCode || '—'}</div>
+      </div>
+
+      <div class="result-footer">Guarda este código para el sorteo</div>
+    `;
+  }
 
   launchConfetti();
   showScreen('screen-result');
